@@ -1,0 +1,6 @@
+@Laptrinhweb2_HostAddress = http://localhost:5098
+
+GET {{Laptrinhweb2_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
