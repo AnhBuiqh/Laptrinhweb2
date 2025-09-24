@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using System.Net;
 using Laptrinhweb2.Repositories;
+using Laptrinhweb2.CustomActionFilter;
 
 namespace Laptrinhweb2.Controllers
 {
@@ -41,9 +42,36 @@ namespace Laptrinhweb2.Controllers
         [HttpPost("add-book")]
         public IActionResult AddBook([FromBody] AddBookRequestDTO addBookRequestDTO)
         {
-          var bookAdd = _bookRepository.AddBook(addBookRequestDTO);
+            if (!ValidateAddBook(addBookRequestDTO))
+            {
+                return BadRequest(ModelState);
+            }
+            var bookAdd = _bookRepository.AddBook(addBookRequestDTO);
             return Ok(bookAdd);
         }
+
+        private bool ValidateAddBook(AddBookRequestDTO addBookRequestDTO)
+        {
+            if (addBookRequestDTO == null)
+            {
+                ModelState.AddModelError(nameof(addBookRequestDTO),"Please provide book data");
+                return false;
+            }
+            if (string.IsNullOrEmpty(addBookRequestDTO.Description))
+            {
+                ModelState.AddModelError(nameof(addBookRequestDTO.Description),$"{nameof(addBookRequestDTO.Description)} cannot be null");
+            }
+            if (addBookRequestDTO.Rate < 0 || addBookRequestDTO.Rate > 5)
+            {
+                ModelState.AddModelError(nameof(addBookRequestDTO.Rate),$"{nameof(addBookRequestDTO.Rate)} cannot be less than 0 and more than 5");
+            }
+            if (ModelState.ErrorCount > 0)
+            {
+                return false;
+            }
+            return true;
+        }
+
         //PUT: api/books/update-book-by-id/{id}
         [HttpPut("update-book-by-id/{id}")]
         public ActionResult UpdateBookById(int id, [FromBody] AddBookRequestDTO bookDTO)
