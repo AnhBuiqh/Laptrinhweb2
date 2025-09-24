@@ -5,10 +5,11 @@ namespace Laptrinhweb2.Repositories
 {
     public interface IAuthorRepostory
     {
-        List<Authors> GetAllAuthors();
-        Authors GetAuthorById(int id);
-        Authors AddAuthor(Authors author);
-        Authors UpdateAuthor(int id, Authors author);
+        List<AuthorDTO> GetAllAuthors();
+        AuthorNoIdDTO GetAuthorById(int id);
+        AddAuthorRequestDTO AddAuthor(AddAuthorRequestDTO addAuthorRequestDTO);
+        AuthorNoIdDTO UpdateAuthor(int id, AuthorNoIdDTO authorNoIdDTO);
         Authors? DeleteAuthor(int id);
+        object AddAuthor(Authors author);
     }
 }
