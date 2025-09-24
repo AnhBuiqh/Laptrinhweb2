@@ -1,5 +1,6 @@
 using Laptrinhweb2.Data;
 using Microsoft.EntityFrameworkCore;
+using Laptrinhweb2.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +18,7 @@ options.UseSqlServer(connectionString));
 
 builder.Services.AddSwaggerGen();
 builder.Services.AddEndpointsApiExplorer();
-
+builder.Services.AddScoped<IBookRepository, SQLBookRepository>();
 
 var app = builder.Build();
 

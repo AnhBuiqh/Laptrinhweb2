@@ -16,6 +16,7 @@ namespace Laptrinhweb2.Models.Domain
         public DateTime DateAdded { get; set; }
         //navigation property - one publisher has many books
         public int PublisherId { get; set; }
+        public object PublisherID { get; internal set; }
         public Publishers Publisher { get; set; }
         //navigational property - many authors have many books
         public List<Book_Authors> Book_Authors { get; set; }

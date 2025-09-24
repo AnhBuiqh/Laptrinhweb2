@@ -27,5 +27,6 @@ namespace Laptrinhweb2.Data
         public DbSet<Authors> Authors { get; set; }
         public DbSet<Book_Authors> Book_Authors { get; set; }
         public DbSet<Publishers> Publishers { get; set; }
+        public object Books_Authors { get; internal set; }
     }
 }
