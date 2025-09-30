@@ -13,7 +13,7 @@ namespace Laptrinhweb2.Repositories
             _dbContext = dbContext;
         }
 
-        public List<BookWithAuthorAndPublisherDTO> GetAllBooks()
+        public List<BookWithAuthorAndPublisherDTO> GetAllBooks(string? filterOn = null, string? filterQuery = null, string? sortBy = null, bool isAcsending = true, int pageNumber = 1, int pageSize = 100)
         {
             var allBooks = _dbContext.Books.Select(Books => new BookWithAuthorAndPublisherDTO()
             {
@@ -27,8 +27,26 @@ namespace Laptrinhweb2.Repositories
                 CoverUrl = Books.CoverUrl,
                 PublisherName = Books.Publisher.Name,
                 AuthorNames = Books.Book_Authors.Select(n => n.Author.FullName).ToList()
-            }).ToList();
-            return allBooks;
+            }).AsQueryable();
+            //filtering
+            if(string.IsNullOrEmpty(filterOn) == false && string.IsNullOrEmpty(filterQuery) == false)
+            {
+                if(filterOn.Equals("title", StringComparison.OrdinalIgnoreCase))
+                {
+                    allBooks = allBooks.Where(n => n.Title.Contains(filterQuery));
+                }
+            }
+            //sorting
+            if (string.IsNullOrEmpty(sortBy) == false)
+            {
+                if (sortBy.Equals("title", StringComparison.OrdinalIgnoreCase))
+                {
+                    allBooks = isAcsending ? allBooks.OrderBy(n => n.Title) : allBooks.OrderByDescending(n => n.Title);
+                }
+            }
+            //pagination
+            var skipResults = (pageNumber - 1) * pageSize;
+            return allBooks.Skip(skipResults).Take(pageSize).ToList();
         }
         public BookWithAuthorAndPublisherDTO GetBookById(int id)
         {
@@ -64,13 +82,13 @@ BookWithAuthorAndPublisherDTO()
                 Genre = addBookRequestDTO.Genre,
                 CoverUrl = addBookRequestDTO.CoverUrl,
                 DateAdded = addBookRequestDTO.DateAdded,
-                PublisherID = addBookRequestDTO.PublisherID
+                PublisherId = addBookRequestDTO.PublisherId,
             };
             //Use Domain Model to add Book 
             _dbContext.Books.Add(bookDomainModel);
             _dbContext.SaveChanges();
 
-            foreach (var id in addBookRequestDTO.AuthorIds)
+            foreach (var id in addBookRequestDTO.AuthorId)
             {
                 var _book_author = new Book_Authors()
                 {
@@ -96,7 +114,6 @@ BookWithAuthorAndPublisherDTO()
                 bookDomain.Genre = bookDTO.Genre;
                 bookDomain.CoverUrl = bookDTO.CoverUrl;
                 bookDomain.DateAdded = bookDTO.DateAdded;
-                bookDomain.PublisherID = bookDTO.PublisherID;
                 _dbContext.SaveChanges();
             }
 
@@ -106,7 +123,7 @@ BookWithAuthorAndPublisherDTO()
                 _dbContext.Book_Authors.RemoveRange(authorDomain);
                 _dbContext.SaveChanges();
             }
-            foreach (var authorid in bookDTO.AuthorIds)
+            foreach (var authorid in bookDTO.AuthorId)
             {
                 var _book_author = new Book_Authors()
                 {
