@@ -7,7 +7,6 @@ namespace Laptrinhweb2.Models.Domain
         [Key]
         public int Id { get; set; }
         public string Name { get; set; }
-        //navigation property - one publisher has many books
         public List<Books> Books { get; set; }
     }
 }

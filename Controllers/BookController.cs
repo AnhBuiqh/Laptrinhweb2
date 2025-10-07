@@ -8,6 +8,9 @@ using Microsoft.Identity.Client;
 using System.Net;
 using Laptrinhweb2.Repositories;
 using Laptrinhweb2.CustomActionFilter;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using System.Text.Json;
 
 namespace Laptrinhweb2.Controllers
 {
@@ -17,17 +20,25 @@ namespace Laptrinhweb2.Controllers
     {
         private readonly AppDbContext _dbContext;
         private readonly IBookRepository _bookRepository;
-        public BookController(AppDbContext dbContext, IBookRepository bookRepository)
+        private readonly ILogger<BookController> _logger;
+        public BookController(AppDbContext dbContext, IBookRepository bookRepository, ILogger<BookController> logger)
         {
             _dbContext = dbContext;
             _bookRepository = bookRepository;
+            _logger = logger;
         }
         //GET https://localhost:port/api/book/get-all-books
         [HttpGet("get-all-books")]
+        [Authorize(Roles = "Read")]
         public IActionResult GetAllBooks([FromQuery] string? filterOn, [FromQuery] string? filterQuery, [FromQuery] string? sortBy, [FromQuery] bool isAscending, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 100)
         {
+            _logger.LogInformation("GetAll Books Action method was invoked");
+            _logger.LogWarning("This is a warning log");
+            _logger.LogError("This is an error log");
             //su dung reposity pattern
-            var allBooks = _bookRepository.GetAllBooks(filterOn,filterQuery,sortBy,isAscending); 
+            var allBooks = _bookRepository.GetAllBooks(filterOn,filterQuery,sortBy,isAscending,pageNumber,pageSize);
+            //debug
+            _logger.LogInformation($"Finished GetAllBook request with data {JsonSerializer.Serialize(allBooks)}");
             return Ok(allBooks);
         }
 
@@ -41,6 +52,7 @@ namespace Laptrinhweb2.Controllers
         }
         //POST: api/books/add-book
         [HttpPost("add-book")]
+        [Authorize(Roles ="Read,Write")]
         public IActionResult AddBook([FromBody] AddBookRequestDTO addBookRequestDTO)
         {
             if (!ValidateAddBook(addBookRequestDTO))
@@ -75,13 +87,16 @@ namespace Laptrinhweb2.Controllers
 
         //PUT: api/books/update-book-by-id/{id}
         [HttpPut("update-book-by-id/{id}")]
+        [Authorize(Roles = "Read,Write")]
         public ActionResult UpdateBookById(int id, [FromBody] AddBookRequestDTO bookDTO)
         {
             var updateBook = _bookRepository.UpdateBook(id, bookDTO);
             return Ok(updateBook);
         }
+
         //DELETE: api/books/delete-book-by-id/{id}
         [HttpDelete("delete-book-by-id/{id}")]
+        [Authorize(Roles = "Read,Write")]
         public IActionResult DeleteBookById(int id)
         { 
             var deleteBook = _bookRepository.DeleteBook(id);
