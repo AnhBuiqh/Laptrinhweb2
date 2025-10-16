@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
-
+//
 namespace Laptrinhweb2.Controllers
 {
     [Route("api/[controller]")]
@@ -26,6 +26,10 @@ namespace Laptrinhweb2.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterRequestDTO
 registerRequestDTO) // khai báo kiểu model cho Register 
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
             var identityUser = new IdentityUser
             {
                 UserName = registerRequestDTO.Username,
@@ -64,11 +68,9 @@ registerRequestDTO.Roles);
                     if (roles != null)
                     {
                         var jwtToken = _tokenRepository.CreateJWTToken(user, roles.ToList());
-                        var response = new LoginRequestDTO
+                        var response = new LoginReponseDTO
                         {
-                            JwtToken = jwtToken,
-                            Username = loginRequestDTO.Username,
-                            Password = loginRequestDTO.Password
+                            JwtToken = jwtToken
                         };
                         return Ok(response); // Return the response object
                     }

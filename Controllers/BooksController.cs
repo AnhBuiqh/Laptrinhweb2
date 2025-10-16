@@ -16,12 +16,12 @@ namespace Laptrinhweb2.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class BookController : ControllerBase
+    public class BooksController : ControllerBase
     {
         private readonly AppDbContext _dbContext;
         private readonly IBookRepository _bookRepository;
-        private readonly ILogger<BookController> _logger;
-        public BookController(AppDbContext dbContext, IBookRepository bookRepository, ILogger<BookController> logger)
+        private readonly ILogger<BooksController> _logger;
+        public BooksController(AppDbContext dbContext, IBookRepository bookRepository, ILogger<BooksController> logger)
         {
             _dbContext = dbContext;
             _bookRepository = bookRepository;
@@ -29,7 +29,8 @@ namespace Laptrinhweb2.Controllers
         }
         //GET https://localhost:port/api/book/get-all-books
         [HttpGet("get-all-books")]
-        [Authorize(Roles = "Read")]
+       
+        //[Authorize(Roles = "Read")]
         public IActionResult GetAllBooks([FromQuery] string? filterOn, [FromQuery] string? filterQuery, [FromQuery] string? sortBy, [FromQuery] bool isAscending, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 100)
         {
             _logger.LogInformation("GetAll Books Action method was invoked");
@@ -52,7 +53,7 @@ namespace Laptrinhweb2.Controllers
         }
         //POST: api/books/add-book
         [HttpPost("add-book")]
-        [Authorize(Roles ="Read,Write")]
+        //[Authorize(Roles ="Read,Write")]
         public IActionResult AddBook([FromBody] AddBookRequestDTO addBookRequestDTO)
         {
             if (!ValidateAddBook(addBookRequestDTO))

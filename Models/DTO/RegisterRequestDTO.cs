@@ -6,11 +6,10 @@ namespace Laptrinhweb2.Models.DTO
     {
         [Required]
         [DataType(DataType.EmailAddress)]
-        public string Email { get; set; }
+        public string Username  { get; set; }
         [Required]
         [DataType(DataType.Password)]
         public string Password { get; set; }
         public string[] Roles { get; set; }
-        public string Username { get; internal set; }
     }
 }

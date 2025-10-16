@@ -3,7 +3,7 @@ using Laptrinhweb2.Models.DTO;
 
 namespace Laptrinhweb2.Repositories
 {
-    public interface IAuthorRepostory
+    public interface IAuthorRepository
     {
         List<AuthorDTO> GetAllAuthors();
         AuthorNoIdDTO GetAuthorById(int id);

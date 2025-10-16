@@ -4,7 +4,7 @@ using Laptrinhweb2.Data;
 
 namespace Laptrinhweb2.Repositories
 {
-    public class SQLAuthorRepository : IAuthorRepostory
+    public class SQLAuthorRepository : IAuthorRepository
     {
         private readonly AppDbContext dbContext;
         public SQLAuthorRepository(AppDbContext dbContext)

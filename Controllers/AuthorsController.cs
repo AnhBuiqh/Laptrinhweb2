@@ -10,12 +10,12 @@ namespace Laptrinhweb2.Controllers
     [ApiController]
     public class AuthorsController : ControllerBase
     {
-        private readonly IAuthorRepostory authorRepostory;
-        public AuthorsController(IAuthorRepostory authorRepostory)
+        private readonly IAuthorRepository authorRepostory;
+        public AuthorsController(IAuthorRepository authorRepostory)
         {
             this.authorRepostory = authorRepostory;
         }
-        //GET: api/authors
+        //GET: api/authors/get-all-authors
         [HttpGet]
         public IActionResult GetAllAuthors()
         {
